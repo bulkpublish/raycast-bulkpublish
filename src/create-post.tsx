@@ -29,6 +29,8 @@ import {
   API_KEYS_URL,
   APP_URL,
   countsFor,
+  X_LONG_POST_HINT,
+  X_STANDARD_CHAR_LIMIT,
   MediaKind,
   mediaKindOf,
   mimeFromName,
@@ -146,15 +148,14 @@ export function CreatePostForm({
       });
       return;
     }
-    const over = countsFor(
-      v.content,
-      targets.map((t) => t.platform),
-    ).filter((c) => c.over);
+    const over = countsFor(v.content, targets).filter((c) => c.over);
     if (over.length) {
+      const counts = over.map((c) => `${platformLabel(c.platform)}: ${c.length}/${c.limit}`).join(", ");
+      const xHeldAt280 = over.some((c) => c.platform === "x" && c.limit === X_STANDARD_CHAR_LIMIT);
       await showToast({
         style: Toast.Style.Failure,
         title: "Post is too long",
-        message: over.map((c) => `${platformLabel(c.platform)}: ${c.length}/${c.limit}`).join(", "),
+        message: xHeldAt280 ? `${counts}. ${X_LONG_POST_HINT}` : counts,
       });
       return;
     }
@@ -288,10 +289,7 @@ export function CreatePostForm({
     return channels.filter((c) => ids.has(c.id));
   }, [channels, values.channelIds]);
 
-  const counts = countsFor(
-    values.content ?? "",
-    chosen.map((c) => c.platform),
-  );
+  const counts = countsFor(values.content ?? "", chosen);
   const { skipped } = planTargets(
     chosen,
     chosen.map((c) => c.id),

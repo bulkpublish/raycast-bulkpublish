@@ -88,6 +88,23 @@ test("X counts links as 23 characters", () => {
   assert.equal(x.over, true);
 });
 
+test("a paid X subscription raises the X limit to 25,000, unless a standard X account is also chosen", () => {
+  const premium = channel({ id: 1, metadata: { xSubscription: "premium_plus" } });
+  const basic = channel({ id: 2, metadata: { xSubscription: "Basic" } });
+  const standard = channel({ id: 3, metadata: { xSubscription: "None" } });
+  const old = channel({ id: 4 });
+  assert.equal(premium.longPosts, true);
+  assert.equal(standard.longPosts, undefined);
+  assert.equal(channel({ platform: "bluesky", metadata: { xSubscription: "Premium" } }).longPosts, undefined);
+  const long = "a".repeat(1000);
+  assert.deepEqual(
+    countsFor(long, [premium, basic]).map((c) => [c.limit, c.over]),
+    [[25000, false]],
+  );
+  assert.equal(countsFor(long, [premium, standard])[0].limit, 280);
+  assert.equal(countsFor(long, [premium, old])[0].over, true);
+});
+
 test("firstLine skips blank lines and truncates", () => {
   assert.equal(firstLine("\n\n  Hello world  \nmore"), "Hello world");
   assert.equal(firstLine("word ".repeat(40), 20).endsWith("…"), true);
@@ -112,12 +129,13 @@ test("planTargets skips channels that can't take the attachments", () => {
   assert.deepEqual(reasons("image", 1), {});
   assert.deepEqual(reasons("image", 2), { gmb: "takes one image per post", snapchat: "takes one image per post" });
   assert.deepEqual(reasons("image", 6), {
-    x: "takes up to 4 images per post",
     gmb: "takes one image per post",
     snapchat: "takes one image per post",
     pinterest: "takes up to 5 images per post",
   });
-  assert.equal(reasons("image", 11).instagram, "takes up to 10 images per post");
+  assert.equal(reasons("image", 11).instagram, undefined);
+  assert.equal(reasons("image", 21).instagram, "takes up to 20 images per post");
+  assert.equal(reasons("image", 21).x, "takes up to 20 images per post");
   assert.deepEqual(reasons("video", 1), { gmb: "can't take a video" });
 });
 

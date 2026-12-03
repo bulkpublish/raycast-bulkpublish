@@ -1,5 +1,11 @@
 # BulkPublish Changelog
 
+## [Long X Posts and Larger Carousels] - {PR_MERGE_DATE}
+
+- X accounts with a paid X subscription (Basic, Premium or Premium+) count to 25,000 characters instead of 280. With several X accounts chosen, the smallest limit applies
+- X posts take up to 20 images, and Instagram carousels up to 20 images or videos
+- Facebook and Tumblr captions are counted against their limits before sending
+
 ## [Initial Version] - {PR_MERGE_DATE}
 
 - Create Post: publish now, add to queue, schedule or save as a draft, with images or a video and per-network character counts

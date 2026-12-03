@@ -20,6 +20,8 @@ export interface Channel {
   problem?: string;
   /** Something the user should know about, though the channel still works. */
   warning?: string;
+  /** X only: the account has a paid X subscription, so it can post up to 25,000 characters. */
+  longPosts?: boolean;
 }
 
 export interface Destination {
@@ -82,6 +84,7 @@ export function parseChannel(raw: unknown): Channel | null {
   else if (raw.platformAvailable === false) problem = str(raw.platformMessage) ?? "Can't be posted to right now";
   let warning: string | undefined;
   if (!problem && raw.tokenStatus === "expiring_soon" && raw.autoRenews === false) warning = "Connection expires soon";
+  const longPosts = raw.platform === "x" && xLongPostsAllowed(raw.metadata);
   return {
     id,
     platform: raw.platform,
@@ -91,6 +94,7 @@ export function parseChannel(raw: unknown): Channel | null {
     usable: !problem,
     problem,
     warning,
+    ...(longPosts ? { longPosts } : {}),
   };
 }
 
@@ -167,7 +171,60 @@ export const CHAR_LIMITS: Record<string, number> = {
   linkedin: 3000,
   telegram: 4096,
   youtube: 5000,
+  tumblr: 32768,
+  facebook: 63206,
 };
+
+/**
+ * X allows 25,000 characters to an account with a paid X subscription (Basic,
+ * Premium or Premium+) and 280 to every other one. The channel list reports it
+ * as `metadata.xSubscription`, as X gave it when the account was last
+ * connected; an account connected before that has none and counts as 280
+ * until it is reconnected.
+ */
+export const X_STANDARD_CHAR_LIMIT = 280;
+export const X_LONG_POST_CHAR_LIMIT = 25000;
+export const X_LONG_POST_TIERS = new Set(["Basic", "Premium", "PremiumPlus"]);
+export const X_LONG_POST_HINT =
+  "X accounts with a paid X subscription can post up to 25,000 characters: if this account has one, reconnect it on the Channels page in BulkPublish.";
+
+/**
+ * A tier reduced to lowercase letters, so `Premium`, `premium`, `PremiumPlus`,
+ * `Premium+` and `premium_plus` compare equal. X gives these values only as
+ * examples, not as a fixed list. `+` reads as "plus".
+ */
+export function normalizeXTier(tier: string): string {
+  return tier
+    .toLowerCase()
+    .replace(/\+/g, "plus")
+    .replace(/[^a-z]/g, "");
+}
+const X_LONG_POST_TIER_KEYS: ReadonlySet<string> = new Set([...X_LONG_POST_TIERS].map(normalizeXTier));
+
+/** Can an X channel with this `metadata` post more than 280 characters? */
+export function xLongPostsAllowed(metadata: unknown): boolean {
+  if (!isRecord(metadata)) return false;
+  const tier = metadata.xSubscription;
+  return typeof tier === "string" && X_LONG_POST_TIER_KEYS.has(normalizeXTier(tier));
+}
+
+/** A chosen channel as the counters see it. A bare network name knows no subscription. */
+export type CountTarget = string | Pick<Channel, "platform" | "longPosts">;
+
+/**
+ * The caption limit for one network across the chosen channels. X takes the
+ * smallest of its channels: one standard account among them keeps the whole
+ * post at 280.
+ */
+export function limitFor(platform: string, chosen: CountTarget[]): number | undefined {
+  if (platform === "x") {
+    const xs = chosen.filter((c) => (typeof c === "string" ? c : c.platform) === "x");
+    return xs.length && xs.every((c) => typeof c !== "string" && c.longPosts === true)
+      ? X_LONG_POST_CHAR_LIMIT
+      : X_STANDARD_CHAR_LIMIT;
+  }
+  return CHAR_LIMITS[platform];
+}
 
 const URL_RE = /https?:\/\/\S+/g;
 
@@ -187,15 +244,18 @@ export interface Count {
   over: boolean;
 }
 
-/** One counter per network that has a limit, among the chosen channels. */
-export function countsFor(text: string, platforms: string[]): Count[] {
+/** One counter per network that has a limit, among the chosen channels, smallest limit first. */
+export function countsFor(text: string, chosen: CountTarget[]): Count[] {
+  const platforms = chosen.map((c) => (typeof c === "string" ? c : c.platform));
   return [...new Set(platforms)]
-    .filter((p) => CHAR_LIMITS[p] !== undefined)
-    .sort((a, b) => CHAR_LIMITS[a] - CHAR_LIMITS[b])
-    .map((p) => {
-      const limit = CHAR_LIMITS[p];
-      const length = platformLength(text, p);
-      return { platform: p, length, limit, over: length > limit };
+    .flatMap((p) => {
+      const limit = limitFor(p, chosen);
+      return limit === undefined ? [] : [{ platform: p, limit }];
+    })
+    .sort((a, b) => a.limit - b.limit)
+    .map(({ platform, limit }) => {
+      const length = platformLength(text, platform);
+      return { platform, length, limit, over: length > limit };
     });
 }
 
@@ -230,10 +290,10 @@ interface MediaRule {
 }
 
 const MEDIA_RULES: Record<string, MediaRule> = {
-  x: { maxImages: 4, video: true },
+  x: { maxImages: 20, video: true },
   instagram: {
     needs: ["image", "video"],
-    maxImages: 10,
+    maxImages: 20,
     video: true,
     types: { images: "carousel", video: "reel" },
   },
