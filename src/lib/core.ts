@@ -228,9 +228,17 @@ export function limitFor(platform: string, chosen: CountTarget[]): number | unde
 
 const URL_RE = /https?:\/\/\S+/g;
 
-/** Length as the network counts it: X and Mastodon count every link as 23 characters. */
+/**
+ * Length as the network counts it: X and Mastodon count every link as 23 characters.
+ * Telegram counts the text a reader sees, so once a caption is over the limit its
+ * Markdown marks and link addresses are left out. That can only count short, never
+ * long, and BulkPublish makes the exact check.
+ */
 export function platformLength(text: string, platform: string): number {
   const n = [...text].length;
+  if (platform === "telegram" && n > CHAR_LIMITS.telegram) {
+    return [...text.replace(/\]\([^)\s]*\)/g, "]").replace(/[*_~|`[\]\\]/g, "")].length;
+  }
   if (platform !== "x" && platform !== "mastodon") return n;
   let len = n;
   for (const m of text.match(URL_RE) ?? []) len += 23 - [...m].length;

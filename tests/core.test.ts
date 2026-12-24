@@ -156,3 +156,8 @@ test("buildPostBody asks for the post type the attachments need", () => {
   });
   assert.equal("postTypeOverrides" in buildPostBody(targets, "Hi", [], null), false);
 });
+
+test("Telegram: Markdown marks and link addresses never make a caption too long", () => {
+  assert.ok(platformLength("[site](https://example.com/" + "a".repeat(4200) + ")", "telegram") <= 4096);
+  assert.equal(platformLength("a".repeat(4097), "telegram"), 4097);
+});

@@ -5,6 +5,7 @@
 - X accounts with a paid X subscription (Basic, Premium or Premium+) count to 25,000 characters instead of 280. With several X accounts chosen, the smallest limit applies
 - X posts take up to 20 images, and Instagram carousels up to 20 images
 - Facebook and Tumblr captions are counted against their limits before sending
+- Telegram captions are not called too long because of their Markdown marks or link addresses
 
 ## [Initial Version] - {PR_MERGE_DATE}
 
