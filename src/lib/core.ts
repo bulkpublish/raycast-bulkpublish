@@ -227,21 +227,37 @@ export function limitFor(platform: string, chosen: CountTarget[]): number | unde
 }
 
 const URL_RE = /https?:\/\/\S+/g;
+const MENTION_TAG = /@\[([^\]\n]+)\]\((?:urn:li:(?:organization|person):[A-Za-z0-9_-]+|facebook:page:\d{1,30})\)/g;
+// An address X links without https://: BulkPublish's own pattern, without its list of domain endings.
+const BARE_LINK = /(^|[^a-z0-9@$#\-_./])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9@+-])(?::\d{1,5})?(?:\/[^\s<>"{}|\\^`[\]]*)?(?:\?[^\s<>"{}|\\^`[\]]*)?)/gi;
 
 /**
- * Length as the network counts it: X and Mastodon count every link as 23 characters.
+ * Length as the network counts it: X and Mastodon count every link as 23 characters
+ * (X also one written without https://), and a mention tag counts as its name.
  * Telegram counts the text a reader sees, so once a caption is over the limit its
- * Markdown marks and link addresses are left out. That can only count short, never
- * long, and BulkPublish makes the exact check.
+ * formatting marks and link addresses are left out. Where this cannot be exact it
+ * counts short, and BulkPublish makes the exact check.
  */
 export function platformLength(text: string, platform: string): number {
+  text = text.replace(MENTION_TAG, "@$1");
   const n = [...text].length;
   if (platform === "telegram" && n > CHAR_LIMITS.telegram) {
-    return [...text.replace(/\]\([^)\s]*\)/g, "]").replace(/[*_~|`[\]\\]/g, "")].length;
+    return [
+      ...text
+        .replace(/```[^\n`]*\n?/g, "")
+        .replace(/\]\((?:[^()\s]|\([^()\s]*\))*\)/g, "]")
+        .replace(/[*_~|`[\]\\]/g, ""),
+    ].length;
   }
   if (platform !== "x" && platform !== "mastodon") return n;
   let len = n;
   for (const m of text.match(URL_RE) ?? []) len += 23 - [...m].length;
+  if (platform === "x") {
+    text.replace(URL_RE, " ").replace(BARE_LINK, (match, _before, link: string) => {
+      len -= Math.max(0, [...link.replace(/[.,;:!?)]+$/, "")].length - 23);
+      return match;
+    });
+  }
   return len;
 }
 

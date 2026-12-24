@@ -6,6 +6,7 @@
 - X posts take up to 20 images, and Instagram carousels up to 20 images
 - Facebook and Tumblr captions are counted against their limits before sending
 - Telegram captions are not called too long because of their Markdown marks or link addresses
+- An address written without https:// counts as 23 characters on X
 
 ## [Initial Version] - {PR_MERGE_DATE}
 
