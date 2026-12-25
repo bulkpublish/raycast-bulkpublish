@@ -10,11 +10,13 @@ const KNOWN_PLATFORMS = new Set([
   "linkedin",
   "mastodon",
   "pinterest",
+  "shopify",
   "snapchat",
   "telegram",
   "threads",
   "tiktok",
   "tumblr",
+  "webflow",
   "x",
   "youtube",
 ]);

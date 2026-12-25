@@ -173,6 +173,8 @@ export const CHAR_LIMITS: Record<string, number> = {
   youtube: 5000,
   tumblr: 32768,
   facebook: 63206,
+  shopify: 100000,
+  webflow: 100000,
 };
 
 /**
@@ -291,6 +293,8 @@ const PLATFORM_NAMES: Record<string, string> = {
   linkedin: "LinkedIn",
   tiktok: "TikTok",
   youtube: "YouTube",
+  shopify: "Shopify Blog",
+  webflow: "Webflow CMS",
 };
 
 export function platformLabel(p: string): string {
@@ -339,6 +343,8 @@ const MEDIA_RULES: Record<string, MediaRule> = {
   telegram: { maxImages: 10, video: true },
   tumblr: { maxImages: 30, video: true },
   snapchat: { needs: ["image", "video"], maxImages: 1, video: true },
+  shopify: { maxImages: 20, video: false },
+  webflow: { maxImages: 20, video: false },
 };
 
 export function mediaNeedFor(platform: string): string | null {

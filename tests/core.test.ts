@@ -10,6 +10,7 @@ import {
   parsePost,
   planTargets,
   platformLength,
+  mediaProblemFor,
 } from "../src/lib/core.ts";
 
 const channel = (over: Partial<Record<string, unknown>> = {}) =>
@@ -137,6 +138,14 @@ test("planTargets skips channels that can't take the attachments", () => {
   assert.equal(reasons("image", 21).instagram, "takes up to 20 images per post");
   assert.equal(reasons("image", 21).x, "takes up to 20 images per post");
   assert.deepEqual(reasons("video", 1), { gmb: "can't take a video" });
+});
+
+test("an article destination takes images but not a video", () => {
+  for (const platform of ["shopify", "webflow"]) {
+    assert.equal(mediaProblemFor(platform, "image", 3), null);
+    assert.equal(mediaProblemFor(platform, null, 0), null);
+    assert.equal(mediaProblemFor(platform, "video", 1), "can't take a video");
+  }
 });
 
 test("buildPostBody asks for the post type the attachments need", () => {
