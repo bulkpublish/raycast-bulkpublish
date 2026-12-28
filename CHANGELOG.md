@@ -8,6 +8,7 @@
 - Telegram captions are not called too long because of their Markdown marks or link addresses
 - An address written without https:// counts as 23 characters on X
 - Shopify Blog and Webflow CMS accounts, which are opening in stages: the post is published as an article, with images but no video
+- Dribbble accounts, which are opening in stages: a shot needs an image and can't be a video
 
 ## [Initial Version] - {PR_MERGE_DATE}
 

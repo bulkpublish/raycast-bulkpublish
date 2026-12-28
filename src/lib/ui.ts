@@ -17,6 +17,7 @@ const KNOWN_PLATFORMS = new Set([
   "tiktok",
   "tumblr",
   "webflow",
+  "dribbble",
   "x",
   "youtube",
 ]);

@@ -140,6 +140,12 @@ test("planTargets skips channels that can't take the attachments", () => {
   assert.deepEqual(reasons("video", 1), { gmb: "can't take a video" });
 });
 
+test("a Dribbble shot needs an image", () => {
+  assert.equal(mediaProblemFor("dribbble", "image", 1), null);
+  assert.equal(mediaProblemFor("dribbble", null, 0), "needs an image");
+  assert.notEqual(mediaProblemFor("dribbble", "video", 1), null);
+});
+
 test("an article destination takes images but not a video", () => {
   for (const platform of ["shopify", "webflow"]) {
     assert.equal(mediaProblemFor(platform, "image", 3), null);
