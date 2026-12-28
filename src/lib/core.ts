@@ -338,7 +338,12 @@ const MEDIA_RULES: Record<string, MediaRule> = {
     types: { images: "carousel", video: "reel" },
   },
   facebook: { maxImages: 10, video: true },
-  tiktok: { needs: ["video"], maxImages: 0, video: true },
+  tiktok: {
+    needs: ["image", "video"],
+    maxImages: 35,
+    video: true,
+    types: { image: "photo_slideshow", images: "photo_slideshow" },
+  },
   youtube: { needs: ["video"], maxImages: 0, video: true },
   threads: { maxImages: 20, video: true, types: { image: "image", images: "carousel", video: "video" } },
   bluesky: { maxImages: 4, video: true },

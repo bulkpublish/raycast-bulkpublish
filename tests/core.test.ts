@@ -67,9 +67,12 @@ test("planTargets skips channels that need media", () => {
   );
   assert.deepEqual(
     r.skipped.map((s) => s.reason),
-    ["needs a video", "needs reconnecting"],
+    ["needs an image or a video", "needs reconnecting"],
   );
   assert.equal(planTargets([tiktok], [2], "video").targets.length, 1);
+  assert.equal(planTargets([tiktok], [2], "image").targets.length, 1);
+  assert.deepEqual(buildPostBody([tiktok], "Hi", [11], "image").postTypeOverrides, { tiktok: "photo_slideshow" });
+  assert.deepEqual(buildPostBody([tiktok], "Hi", [11, 12], "image").postTypeOverrides, { tiktok: "photo_slideshow" });
 });
 
 test("buildPostBody schedules and sets post types for media", () => {
