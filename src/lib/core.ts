@@ -182,6 +182,7 @@ export const CHAR_LIMITS: Record<string, number> = {
   devto: 100000,
   blogger: 100000,
   lemmy: 10000,
+  website: 100000,
 };
 
 /**
@@ -364,6 +365,7 @@ const MEDIA_RULES: Record<string, MediaRule> = {
   blogger: { maxImages: 20, video: false },
   // Uses the first image and ignores the rest, so extra images are no reason to skip it.
   lemmy: { maxImages: 20, video: false },
+  website: { maxImages: 20, video: false },
 };
 
 export function mediaNeedFor(platform: string): string | null {

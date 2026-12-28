@@ -158,7 +158,7 @@ test("an article destination takes images but not a video", () => {
 
 test("only WordPress takes a video among the blogs, and Lemmy is not skipped for extra images", () => {
   assert.equal(mediaProblemFor("wordpress", "video", 1), null);
-  for (const platform of ["wpcom", "ghost", "devto", "blogger", "lemmy"]) {
+  for (const platform of ["wpcom", "ghost", "devto", "blogger", "lemmy", "website"]) {
     assert.equal(mediaProblemFor(platform, null, 0), null);
     assert.equal(mediaProblemFor(platform, "image", 3), null);
     assert.equal(mediaProblemFor(platform, "video", 1), "can't take a video");
@@ -166,6 +166,7 @@ test("only WordPress takes a video among the blogs, and Lemmy is not skipped for
   assert.equal(platformLabel("wpcom"), "WordPress.com");
   assert.equal(limitFor("devto", []), 100000);
   assert.equal(limitFor("lemmy", []), 10000);
+  assert.equal(limitFor("website", []), 100000);
 });
 
 test("buildPostBody asks for the post type the attachments need", () => {

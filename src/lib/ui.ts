@@ -24,6 +24,7 @@ const KNOWN_PLATFORMS = new Set([
   "devto",
   "blogger",
   "lemmy",
+  "website",
   "x",
   "youtube",
 ]);
