@@ -9,6 +9,8 @@
 - An address written without https:// counts as 23 characters on X
 - Shopify Blog and Webflow CMS accounts, which are opening in stages: the post is published as an article, with images but no video
 - Dribbble accounts, which are opening in stages: a shot needs an image and can't be a video
+- WordPress, WordPress.com, Ghost, DEV and Blogger accounts, which are opening in stages: the post is published as an article, with images, and video on WordPress only
+- Lemmy accounts, which are opening in stages: the post goes to a community with its first image, and no video
 
 ## [Initial Version] - {PR_MERGE_DATE}
 

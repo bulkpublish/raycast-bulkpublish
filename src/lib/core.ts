@@ -176,6 +176,12 @@ export const CHAR_LIMITS: Record<string, number> = {
   shopify: 100000,
   webflow: 100000,
   dribbble: 5000,
+  wordpress: 100000,
+  wpcom: 100000,
+  ghost: 100000,
+  devto: 100000,
+  blogger: 100000,
+  lemmy: 10000,
 };
 
 /**
@@ -297,6 +303,9 @@ const PLATFORM_NAMES: Record<string, string> = {
   shopify: "Shopify Blog",
   webflow: "Webflow CMS",
   dribbble: "Dribbble",
+  wordpress: "WordPress",
+  wpcom: "WordPress.com",
+  devto: "DEV",
 };
 
 export function platformLabel(p: string): string {
@@ -348,6 +357,13 @@ const MEDIA_RULES: Record<string, MediaRule> = {
   shopify: { maxImages: 20, video: false },
   webflow: { maxImages: 20, video: false },
   dribbble: { needs: ["image"], maxImages: 20, video: false },
+  wordpress: { maxImages: 20, video: true },
+  wpcom: { maxImages: 20, video: false },
+  ghost: { maxImages: 20, video: false },
+  devto: { maxImages: 20, video: false },
+  blogger: { maxImages: 20, video: false },
+  // Uses the first image and ignores the rest, so extra images are no reason to skip it.
+  lemmy: { maxImages: 20, video: false },
 };
 
 export function mediaNeedFor(platform: string): string | null {

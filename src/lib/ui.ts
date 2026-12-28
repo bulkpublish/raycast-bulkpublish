@@ -18,6 +18,12 @@ const KNOWN_PLATFORMS = new Set([
   "tumblr",
   "webflow",
   "dribbble",
+  "wordpress",
+  "wpcom",
+  "ghost",
+  "devto",
+  "blogger",
+  "lemmy",
   "x",
   "youtube",
 ]);
@@ -28,6 +34,8 @@ const TINT: Record<string, Color.ColorLike> = {
   threads: Color.PrimaryText,
   tiktok: Color.PrimaryText,
   tumblr: Color.PrimaryText,
+  ghost: Color.PrimaryText,
+  devto: Color.PrimaryText,
   snapchat: Color.Yellow,
 };
 
